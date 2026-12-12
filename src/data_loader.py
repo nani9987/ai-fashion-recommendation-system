@@ -1,9 +1,12 @@
 import pandas as pd
 from pathlib import Path
 
-def load_dataset():
+def load_dataset(csv_path=None):
     """Load fashion dataset with error handling."""
-    csv_path = Path(__file__).resolve().parent.parent / "data" / "styles.csv"
+    if csv_path is None:
+        csv_path = Path(__file__).resolve().parent.parent / "data" / "styles.csv"
+    else:
+        csv_path = Path(csv_path)
     
     try:
         df = pd.read_csv(
@@ -11,12 +14,21 @@ def load_dataset():
             on_bad_lines="skip",
             encoding='utf-8'
         )
-        
+        required_columns = {"id", "baseColour", "season", "usage", "articleType"}
+        missing_columns = required_columns.difference(df.columns)
+        if missing_columns:
+            raise ValueError(f"Dataset is missing required columns: {', '.join(sorted(missing_columns))}")
+
+        df = df.dropna(subset=required_columns).copy()
+
         # Normalize text columns to lowercase
         for col in ["baseColour", "season", "usage", "articleType"]:
             if col in df.columns:
                 df[col] = df[col].astype(str).str.strip().str.lower()
         
+        if df.empty:
+            raise ValueError("Dataset contains no complete recommendation records.")
+
         return df
     except FileNotFoundError:
         raise FileNotFoundError(f"Dataset not found at {csv_path}")
