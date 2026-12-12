@@ -68,5 +68,13 @@ def test_apply_filters_with_all_value(sample_df):
     assert len(result) == len(sample_df), "'All' filter should return all items"
 
 
+def test_load_dataset_requires_recommendation_columns(tmp_path):
+    incomplete_csv = tmp_path / "styles.csv"
+    incomplete_csv.write_text("id,baseColour\n1,red\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="missing required columns"):
+        load_dataset(incomplete_csv)
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
