@@ -4,6 +4,9 @@
 import sys
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 
 def check_file_not_empty(filepath, min_size=100):
     """Check if file exists and is not empty."""
@@ -18,7 +21,7 @@ def check_file_not_empty(filepath, min_size=100):
 def check_file_contains(filepath, search_string):
     """Check if file contains a specific string."""
     try:
-        with open(filepath) as f:
+        with open(filepath, encoding="utf-8") as f:
             content = f.read()
         return search_string.lower() in content.lower()
     except:
@@ -251,10 +254,11 @@ def main():
             print("  ❌ CRITICAL: No ML integration")
             issues.append("❌ CRITICAL: app.py doesn't call recommender")
         
-        # Check for duplicate lines
-        with open("app.py") as f:
-            content = f.read()
-        if content.count("^\n") < 5:  # Reasonable threshold for duplicates
+        # Check for accidental adjacent duplicate code lines.
+        with open("app.py", encoding="utf-8") as f:
+            lines = [line.strip() for line in f if line.strip() and not line.lstrip().startswith("#")]
+        has_duplicate_lines = any(current == following for current, following in zip(lines, lines[1:]))
+        if not has_duplicate_lines:
             print("  ✅ No excessive duplicate lines")
             fixed += 1
         else:

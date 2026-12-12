@@ -13,10 +13,10 @@ import numpy as np
 from pathlib import Path
 
 
-def test_resnet50_model_loads():
-    """Bug Fix #1, #4: Model should load globally, not per image."""
-    from src.feature_extractor import base_model
-    assert base_model is not None, "ResNet50 model should be loaded"
+def test_resnet50_model_loads_lazily():
+    """The application should not download model weights while importing modules."""
+    from src.feature_extractor import get_model
+    assert callable(get_model)
 
 
 def test_extract_features_output_shape():

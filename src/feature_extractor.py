@@ -5,21 +5,30 @@ from tensorflow.keras.applications.resnet50 import preprocess_input
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
 from pathlib import Path
 
-# Load model ONCE globally (not in function)
-try:
-    base_model = ResNet50(
-        weights='imagenet',  # TensorFlow 2.13+ compatible
-        include_top=False,
-        pooling='avg'
-    )
-except Exception as e:
-    # Fallback for newer TensorFlow versions
-    print(f"Note: Loading ImageNet weights with fallback method: {e}")
-    base_model = ResNet50(
-        weights=None,
-        include_top=False,
-        pooling='avg'
-    )
+base_model = None
+
+
+class ModelUnavailable(RuntimeError):
+    """Raised when pretrained ResNet50 weights cannot be loaded."""
+
+
+def get_model():
+    """Load ImageNet weights once, without silently using an untrained model."""
+    global base_model
+    if base_model is not None:
+        return base_model
+
+    try:
+        base_model = ResNet50(
+            weights="imagenet",
+            include_top=False,
+            pooling="avg",
+        )
+        return base_model
+    except Exception as error:
+        raise ModelUnavailable(
+            "Could not load pretrained ResNet50 weights. Check the network connection or configure a local Keras cache."
+        ) from error
 
 def extract_features(img_path):
     """Extract 2048-D feature vector from image using ResNet50."""
@@ -28,10 +37,12 @@ def extract_features(img_path):
         img_array = img_to_array(img)
         img_array = np.expand_dims(img_array, axis=0)
         img_array = preprocess_input(img_array)
-        
-        # base_model outputs (1, 2048) with pooling='avg'
-        features = base_model.predict(img_array, verbose=0)
+
+        # The model outputs (1, 2048) with pooling='avg'.
+        features = get_model().predict(img_array, verbose=0)
         return features.squeeze()  # Shape: (2048,)
+    except ModelUnavailable:
+        raise
     except Exception as e:
         print(f"Error processing {img_path}: {e}")
         return None
