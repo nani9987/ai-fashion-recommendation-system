@@ -6,7 +6,7 @@ import tempfile
 from PIL import Image
 
 from src.data_loader import load_dataset
-from src.feature_extractor import extract_features
+from src.feature_extractor import ModelUnavailable, extract_features
 from src.recommender import get_recommendations
 from src.config import IMAGE_DIR, EMBEDDINGS_DIR
 
@@ -118,6 +118,8 @@ if use_image == "Image Upload":
                     st.metric("Feature Vector Dim", "2048-D ResNet50")
                 else:
                     st.error("Could not process image")
+            except ModelUnavailable as e:
+                st.error(str(e))
             except Exception as e:
                 st.error(f"Error processing image: {e}")
 else:
