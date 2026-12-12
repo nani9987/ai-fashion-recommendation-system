@@ -93,6 +93,14 @@ if use_image == "Image Upload":
                 suffix = Path(uploaded_image.name).suffix.lower()
                 if suffix not in {".jpg", ".jpeg", ".png"}:
                     raise ValueError("Unsupported image type")
+                if uploaded_image.size > 10 * 1024 * 1024:
+                    raise ValueError("Image must be 10 MB or smaller")
+
+                with Image.open(uploaded_image) as image:
+                    if image.width * image.height > 20_000_000:
+                        raise ValueError("Image dimensions are too large")
+                    image.verify()
+                uploaded_image.seek(0)
 
                 temp_path = None
                 try:
