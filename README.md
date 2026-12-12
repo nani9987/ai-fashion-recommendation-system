@@ -20,6 +20,13 @@ This project is an **AI-powered, image-first fashion recommendation system** tha
 
 ---
 
+## 🔐 Authentication and Credential Handling
+This is a local Streamlit application: it has no user accounts, login flow, API keys, bearer tokens, or project-managed credentials. A browser sends an uploaded image to the Streamlit process that is serving the app; that process generates an embedding and returns recommendations in the same session. The app does not call an application backend or persist user-uploaded images.
+
+The Fashion Product Images dataset is downloaded manually. If you choose to use the Kaggle CLI instead, its personal credential file must stay outside the repository (or in the ignored .kaggle/ directory) and must never be committed. TensorFlow may download public ImageNet model weights on first use; that download does not use an application credential. Uploaded images are limited to 10 MB and 20 megapixels, processed in a generated temporary file, and removed after feature extraction.
+
+---
+
 ## 🧠 System Architecture
 
 ```
@@ -86,7 +93,7 @@ ai-fashion-recommendation-system/
 ---
 
 ## 📊 Dataset
-- **Source:** [Kaggle – Fashion Product Images Dataset](https://www.kaggle.com/datasets/agamemnons/kag-risk-factors-for-heart-disease)
+- **Source:** [Kaggle – Fashion Product Images Dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset)
 - **Size:** ~44,000 images
 - **Format:** JPG images + CSV metadata
 - **Metadata Columns:** `id`, `articleType`, `baseColour`, `season`, `usage`
@@ -153,7 +160,7 @@ data/
     └── ... (44K images)
 ```
 
-[Kaggle Dataset Link](https://www.kaggle.com/datasets/agamemnons/kag-risk-factors-for-heart-disease)
+[Kaggle Dataset Link](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset)
 
 ### 3️⃣ Generate Embeddings (One-Time Setup)
 ```bash
