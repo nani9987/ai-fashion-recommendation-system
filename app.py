@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 from pathlib import Path
+import tempfile
 from PIL import Image
 
 from src.data_loader import load_dataset
@@ -89,12 +90,21 @@ if use_image == "Image Upload":
         with col2:
             st.write("**Extracting features...**")
             try:
-                temp_path = Path("/tmp") / uploaded_image.name
-                with open(temp_path, "wb") as f:
-                    f.write(uploaded_image.getbuffer())
-                
-                query_embedding = extract_features(str(temp_path))
-                
+                suffix = Path(uploaded_image.name).suffix.lower()
+                if suffix not in {".jpg", ".jpeg", ".png"}:
+                    raise ValueError("Unsupported image type")
+
+                temp_path = None
+                try:
+                    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
+                        temp_file.write(uploaded_image.getbuffer())
+                        temp_path = temp_file.name
+
+                    query_embedding = extract_features(temp_path)
+                finally:
+                    if temp_path is not None:
+                        Path(temp_path).unlink(missing_ok=True)
+
                 if query_embedding is not None:
                     st.success("Features extracted successfully!")
                     st.metric("Feature Vector Dim", "2048-D ResNet50")
