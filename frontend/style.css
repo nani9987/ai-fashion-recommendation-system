@@ -1,0 +1,20 @@
+.stApp { background:#f8f7f2; color:#212c26 }
+.block-container { max-width:1180px; padding:3.6rem 5% 5rem }
+[data-testid="stSidebar"] { background:#eeeee6 }
+.mast,.details { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.mast { font-size:19px; letter-spacing:.12em; padding:8px 0 18px }
+.mast i { color:#ad4427; font-family:Georgia,serif }
+.mast span,.kicker,.details { font:600 11px/1.6 monospace; letter-spacing:.09em; text-transform:uppercase }
+.banner { background:#193b32; padding:32px 5%; border-radius:18px; color:#faf9ed }
+.banner h1 { color:inherit; font:normal clamp(42px,6vw,84px)/1.07 Georgia,serif; letter-spacing:-.055em; padding:8px 0 }
+.banner em,.kicker { color:#d5ed9c }
+.banner p { margin:6px 0; color:#e6eee8 }
+.product { border:1px solid #e1e1d8; background:#fff; border-radius:14px; padding:15px }
+.photo { height:168px; display:grid; place-items:center; background:#f5f4f0; border-radius:9px }
+.photo img { height:144px; width:95%; object-fit:contain; mix-blend-mode:multiply }
+.details { color:#52645a; margin:14px 0 6px }
+.details b { color:#28503e; background:#edf4dc; padding:3px 8px; border-radius:12px }
+.name { font:normal 18px/1.25 Georgia,serif; height:45px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
+.stButton button { border-radius:30px; border:1px solid #315445; color:#193b32; background:transparent }
+.stButton button:hover { background:#193b32; color:white; border-color:#193b32 }
+@media(max-width:600px){ .mast span{font-size:9px} .mast{font-size:15px} .banner{padding:24px} }

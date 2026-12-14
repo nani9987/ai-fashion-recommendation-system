@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+.env
+.kaggle
+.streamlit/secrets.toml
+**/__pycache__
+**/.pytest_cache
+machine_learning/data/images
+machine_learning/embeddings
+data/images
+embeddings
